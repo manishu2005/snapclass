@@ -47,9 +47,19 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Build SnapClass Docker image
-        run: docker build -t snapclass:ci .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: snapclass:ci
+          cache-from: type=gha,scope=snapclass-ci
+          cache-to: type=gha,mode=max,scope=snapclass-ci
+          load: true
 
   security-scan:
     name: Docker Image Security Scan
@@ -63,8 +73,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Build Docker image for scanning
-        run: docker build -t snapclass:security .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: snapclass:security
+          cache-from: type=gha,scope=snapclass-security
+          cache-to: type=gha,mode=max,scope=snapclass-security
+          load: true
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@v0.36.0
