@@ -1,8 +1,10 @@
 import numpy as np
 import pytest
 
-from src.pipelines.voice_pipeline import normalize_embedding, identify_speaker
-
+from src.pipelines.voice_utils import (
+    normalize_embedding,
+    identify_speaker,
+)
 class TestNormalizeEmbedding:
     def test_normalizes_vector(self):
         result = normalize_embedding([3.0, 4.0])

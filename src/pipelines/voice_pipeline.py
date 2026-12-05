@@ -5,6 +5,7 @@ import torch
 import torchaudio
 import librosa
 import streamlit as st
+from src.pipelines.voice_utils import normalize_embedding, identify_speaker
 
 TARGET_SR = 16000
 
