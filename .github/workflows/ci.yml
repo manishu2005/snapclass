@@ -1,0 +1,46 @@
+
+name: SnapClass CI
+
+on:
+  push:
+    branches:
+      - main
+      - devops
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-validation:
+    name: Python Syntax Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate Python syntax
+        run: python -m compileall -q -x '(^|/)(\.git|\.venv|venv|__pycache__)/' .
+
+  docker-build:
+    name: Docker Image Build
+    runs-on: ubuntu-latest
+    needs: python-validation
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build SnapClass Docker image
+        run: docker build -t snapclass:ci .
