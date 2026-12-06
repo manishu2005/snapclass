@@ -1,8 +1,12 @@
 # SnapClass
 
-SnapClass is a Streamlit attendance application that uses AI-assisted face and voice recognition to help teachers take attendance faster. Teachers can create subjects, share class join links or QR codes, run face analysis from uploaded class photos, and review attendance records. Students can sign in with Face ID, register their profile, enroll in subjects, and optionally add a voice profile for voice-based attendance.
+SnapClass is a Streamlit-based attendance application that uses AI-assisted face and voice recognition to help teachers manage classroom attendance. Teachers can create subjects, share class join links or QR codes, process classroom photos for face recognition, and review attendance records. Students can sign in using Face ID, register their profiles, enroll in subjects, and optionally add a voice profile for voice-based attendance.
+
+The project also includes a Docker-based development environment, automated CI validation, container security scanning, and dependency update automation.
 
 ## Features
+
+### Application Features
 
 - Student and teacher portals built with Streamlit
 - Teacher registration and login with hashed passwords
@@ -13,7 +17,25 @@ SnapClass is a Streamlit attendance application that uses AI-assisted face and v
 - Supabase-backed storage for teachers, students, subjects, enrollments, and attendance logs
 - Attendance summaries for students and teacher-side attendance records
 
+### DevOps Features
+
+- Docker-based application containerization
+- Docker Compose for local container orchestration
+- Optimized Docker image with Python 3.11 slim base image
+- Docker health checks for application availability
+- Persistent Docker volume for pretrained models
+- Read-only mounting of Streamlit configuration
+- Container runtime hardening using dropped Linux capabilities and `no-new-privileges`
+- Container process limit and log rotation
+- GitHub Actions CI pipeline
+- Automated Python tests and compilation validation
+- Docker image build validation in CI
+- Trivy vulnerability scanning for HIGH and CRITICAL vulnerabilities
+- Dependabot automation for Python, Docker, and GitHub Actions dependencies
+
 ## Tech Stack
+
+### Application
 
 - Python
 - Streamlit
@@ -24,6 +46,15 @@ SnapClass is a Streamlit attendance application that uses AI-assisted face and v
 - Segno for QR code generation
 - Pandas and NumPy
 
+### DevOps and Automation
+
+- Docker
+- Docker Compose
+- GitHub Actions
+- Trivy
+- Dependabot
+- Git and GitHub
+
 ## Project Structure
 
 ```text
@@ -31,29 +62,32 @@ SnapClass is a Streamlit attendance application that uses AI-assisted face and v
 |-- app.py
 |-- base_layout.py
 |-- requirements.txt
+|-- Dockerfile
+|-- docker-compose.yml
+|-- .dockerignore
+|-- pytest.ini
+|
+|-- .github/
+|   |-- workflows/
+|   |   `-- ci.yml
+|   `-- dependabot.yml
+|
+|-- tests/
+|   `-- test_voice_pipeline.py
+|
 |-- pretrained_models/
+|
 |-- src/
 |   |-- components/
-|   |   |-- dialog_add_photo.py
-|   |   |-- dialog_attendance_result.py
-|   |   |-- dialog_auto_enroll.py
-|   |   |-- dialog_create_subject.py
-|   |   |-- dialog_enroll.py
-|   |   |-- dialog_share_subject.py
-|   |   |-- dialog_voice_attendance.py
-|   |   |-- header.py
-|   |   `-- subject_card.py
 |   |-- database/
-|   |   |-- config.py
-|   |   `-- db.py
 |   |-- pipelines/
 |   |   |-- face_pipeline.py
-|   |   `-- voice_pipeline.py
+|   |   |-- voice_pipeline.py
+|   |   `-- voice_utils.py
 |   `-- screens/
-|       |-- home_screen.py
-|       |-- student_screen.py
-|       `-- teacher_screen.py
+|
 `-- .streamlit/
+    |-- config.toml
     `-- secrets.toml
 ```
 
@@ -62,8 +96,8 @@ SnapClass is a Streamlit attendance application that uses AI-assisted face and v
 ### 1. Clone the project
 
 ```bash
-git clone <your-repository-url>
-cd SnapclassProject
+git clone https://github.com/manishu2005/snapclass.git
+cd snapclass
 ```
 
 ### 2. Create and activate a virtual environment
@@ -72,10 +106,10 @@ cd SnapclassProject
 python -m venv .venv
 ```
 
-On Windows:
+On Windows PowerShell:
 
-```bash
-.venv\Scripts\activate
+```powershell
+.\.venv\Scripts\Activate.ps1
 ```
 
 On macOS or Linux:
@@ -90,7 +124,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The project uses `dlib-bin` and face recognition models. If installation fails on your system, make sure your Python version is compatible with the available wheel for `dlib-bin`.
+The project uses `dlib-bin` and face recognition models. If installation fails, make sure your Python version is compatible with the available `dlib-bin` wheel.
 
 ### 4. Configure Streamlit secrets
 
@@ -102,48 +136,129 @@ SUPABASE_KEY = "your-supabase-anon-key"
 SUPABASE_SERVICE_ROLE_KEY = "your-supabase-service-role-key"
 ```
 
-`SUPABASE_SERVICE_ROLE_KEY` is used for privileged subject creation. Keep it private and do not commit real production secrets.
+`SUPABASE_SERVICE_ROLE_KEY` is used for privileged subject creation. Keep it private. Never commit real production credentials.
 
-### 5. Run the app
+### 5. Run the application
 
 ```bash
 streamlit run app.py
 ```
 
-The app opens in your browser at the local Streamlit URL shown in the terminal.
-
-## Supabase Tables
-
-The app expects Supabase tables for:
-
-- `teachers`
-- `students`
-- `subjects`
-- `subject_students`
-- `attendance_logs`
-
-The database helper functions are defined in `src/database/db.py`. Make sure your table columns match the fields used by those functions, including teacher credentials, student embeddings, subject metadata, enrollments, timestamps, and attendance status.
-
-## How It Works
-
-1. A user chooses the Student or Teacher portal from the home screen.
-2. Teachers can register, log in, create subjects, share class join codes, and take attendance.
-3. Students can log in using Face ID or create a new profile with face and optional voice embeddings.
-4. Teachers upload class photos for face-based attendance or use audio for voice-based attendance.
-5. Attendance logs are saved in Supabase and shown in the app dashboards.
-
-## Deployment
-
-This project can be deployed to Streamlit Community Cloud or another Python hosting platform that supports Streamlit. Add the same Supabase values from `.streamlit/secrets.toml` to the deployment environment's secrets manager.
-
-For Streamlit Community Cloud, set the entry point to:
+The application opens at the local Streamlit URL shown in the terminal, normally:
 
 ```text
-app.py
+http://localhost:8501
 ```
 
-## Notes
+## Docker Setup
 
-- Voice models are downloaded and cached under `pretrained_models/`.
-- Face and voice recognition quality depends on lighting, camera clarity, audio quality, and the number of enrolled samples.
-- Do not commit `.env`, `.streamlit/secrets.toml`, or real Supabase credentials.
+SnapClass includes a Dockerfile and Docker Compose configuration for running the application inside a container.
+
+### Prerequisites
+
+- Docker Desktop
+- Docker Compose
+- WSL 2 backend on Windows (recommended)
+
+### 1. Build and start the container
+
+From the project root:
+
+```powershell
+docker compose up -d --build
+```
+
+### 2. Check container status
+
+```powershell
+docker compose ps
+```
+
+### 3. Check application health
+
+```powershell
+docker inspect --format '{{.State.Health.Status}}' (docker compose ps -q snapclass)
+```
+
+The expected health status is:
+
+```text
+healthy
+```
+
+### 4. Access SnapClass
+
+Open:
+
+```text
+http://localhost:8501
+```
+
+### 5. View container logs
+
+```powershell
+docker compose logs -f snapclass
+```
+
+### 6. Stop the application
+
+```powershell
+docker compose down
+```
+
+The Docker Compose configuration includes:
+
+- Persistent storage for pretrained models
+- Read-only Streamlit configuration mount
+- Automatic container restart policy
+- Docker health checks
+- Log rotation with a 10 MB maximum log file size and three retained files
+- Init process for proper process management
+- Dropped Linux capabilities
+- `no-new-privileges` security option
+- Container process limit of 256
+
+## CI Pipeline
+
+SnapClass uses GitHub Actions to automate validation and security checks whenever changes are pushed or pull requests are opened.
+
+The CI workflow contains three jobs:
+
+| Job | Purpose |
+|---|---|
+| Python Validation | Runs automated tests and Python compilation checks |
+| Docker Build | Builds the Docker image using BuildKit and GitHub Actions layer caching |
+| Security Scan | Builds the image and scans it using Trivy |
+
+### Python Validation
+
+- Sets up Python 3.11
+- Installs the required test dependencies
+- Runs the pytest test suite
+- Checks Python compilation using `compileall`
+
+### Docker Build
+
+- Sets up Docker Buildx
+- Builds the application image
+- Uses GitHub Actions cache to improve build efficiency
+
+### Security Scanning
+
+Trivy scans the Docker image for operating system and library vulnerabilities.
+
+The workflow checks:
+
+- HIGH vulnerabilities
+- CRITICAL vulnerabilities
+- Ignores vulnerabilities without available fixes
+
+The pipeline fails when qualifying vulnerabilities are detected.
+
+## Dependency Automation
+
+Dependabot is configured through `.github/dependabot.yml`.
+
+It checks for dependency updates on a weekly schedule for:
+
+- Python packages managed through
