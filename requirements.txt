@@ -14,7 +14,7 @@ bcrypt
 
 segno
 pillow
-torch==2.5.1+cpu
+torch==2.15.0+cpu
 torchaudio==2.5.1+cpu
 librosa
 speechbrain
