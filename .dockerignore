@@ -1,22 +1,29 @@
-.git/
-.github/
-.venv/
-venv/
-env/
-ENV/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-.vscode/
-.idea/
-.streamlit/secrets.toml
-.env
-.env.*
-pretrained_models/
-*.log
-.DS_Store
-Thumbs.db
+$ignoreFile = ".dockerignore"
+
+$requiredEntries = @(
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "*.py[cod]",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".env",
+    ".env.*",
+    ".streamlit/secrets.toml"
+)
+
+$existingEntries = @()
+
+if (Test-Path $ignoreFile) {
+    $existingEntries = Get-Content $ignoreFile
+}
+
+foreach ($entry in $requiredEntries) {
+    if ($existingEntries -notcontains $entry) {
+        Add-Content -Path $ignoreFile -Value $entry
+    }
+}
+
+Get-Content $ignoreFile
