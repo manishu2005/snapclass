@@ -1,14 +1,24 @@
-﻿services:
+﻿
+services:
   snapclass:
     build:
       context: .
       dockerfile: Dockerfile
+
     ports:
       - "8501:8501"
+
     volumes:
       - snapclass_models:/app/pretrained_models
       - ./.streamlit:/app/.streamlit:ro
+
     restart: unless-stopped
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   snapclass_models:
